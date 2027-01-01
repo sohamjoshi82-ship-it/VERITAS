@@ -43,26 +43,40 @@ function ProgressOrb({ progress, dark }: { progress: number; dark: boolean }) {
     <Float speed={0.55} rotationIntensity={0.08} floatIntensity={0.12}>
       <group ref={group}>
         <mesh>
-          <sphereGeometry args={[0.9, 42, 28]} />
-          <meshBasicMaterial color={dark ? "#93a0bc" : "#b7c1d5"} wireframe transparent opacity={0.16} />
+          <sphereGeometry args={[0.88, 36, 26]} />
+          <meshStandardMaterial
+            color={dark ? "#20263d" : "#dde3f2"}
+            roughness={0.62}
+            metalness={0.22}
+            transparent
+            opacity={0.28}
+          />
+        </mesh>
+        <mesh>
+          <icosahedronGeometry args={[0.92, 1]} />
+          <meshBasicMaterial color={dark ? "#8b98be" : "#8f9bc0"} wireframe transparent opacity={0.22} />
         </mesh>
         {progress > 0 && (
           <mesh>
-            <sphereGeometry args={[0.92, 48, 36, 0, Math.PI * 2, 0, fill]} />
+            <sphereGeometry args={[0.9, 44, 34, 0, Math.PI * 2, 0, fill]} />
             <meshStandardMaterial
-              color={dark ? "#45dfcc" : "#4c42e9"}
-              emissive={dark ? "#117c78" : "#3127a5"}
-              emissiveIntensity={0.42}
-              roughness={0.24}
-              metalness={0.28}
+              color={dark ? "#38d8c5" : "#5a50f2"}
+              emissive={dark ? "#0f776e" : "#2f26a6"}
+              emissiveIntensity={0.38}
+              roughness={0.22}
+              metalness={0.38}
               transparent
-              opacity={0.88}
+              opacity={0.9}
             />
           </mesh>
         )}
-        <mesh rotation={[Math.PI / 2.6, 0, 0]}>
-          <torusGeometry args={[1.12, 0.012, 6, 96, Math.PI * 2 * Math.min(1, Math.max(0.015, progress))]} />
-          <meshBasicMaterial color="#48d8ca" />
+        <mesh rotation={[Math.PI / 2.4, 0.15, 0]}>
+          <torusGeometry args={[1.1, 0.022, 10, 84, Math.PI * 2 * Math.min(1, Math.max(0.02, progress))]} />
+          <meshStandardMaterial color="#48d8ca" emissive="#12998e" emissiveIntensity={0.38} metalness={0.78} roughness={0.24} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 3.1, 0.4, 0.2]}>
+          <torusGeometry args={[1.24, 0.012, 8, 72]} />
+          <meshStandardMaterial color={dark ? "#8a95b8" : "#6b7699"} metalness={0.85} roughness={0.28} />
         </mesh>
       </group>
     </Float>
@@ -101,43 +115,68 @@ function Trophy({ position, unlocked, scale = 1 }: { position: [number, number, 
   useFrame((state) => {
     if (group.current && unlocked) group.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.55 + position[0]) * 0.16;
   });
-  const color = unlocked ? "#f6bf5c" : "#7f879b";
+  const color = unlocked ? "#e9b54f" : "#6f778d";
   return (
     <group ref={group} position={position} scale={scale}>
-      <mesh position={[0, 0.25, 0]}>
-        <cylinderGeometry args={[0.17, 0.25, 0.38, 12, 1]} />
-        <meshStandardMaterial color={color} metalness={0.68} roughness={0.24} emissive={unlocked ? "#805320" : "#252a37"} emissiveIntensity={0.28} />
+      {/* Grounded matte slate plinth */}
+      <mesh position={[0, -0.05, 0]}>
+        <cylinderGeometry args={[0.31, 0.34, 0.09, 8]} />
+        <meshStandardMaterial color={unlocked ? "#2a3044" : "#303647"} roughness={0.74} metalness={0.15} />
       </mesh>
-      <mesh position={[0, 0.02, 0]}>
-        <cylinderGeometry args={[0.26, 0.3, 0.09, 12]} />
-        <meshStandardMaterial color={color} metalness={0.6} roughness={0.3} />
+      {/* Stepped metallic base collar */}
+      <mesh position={[0, 0.04, 0]}>
+        <cylinderGeometry args={[0.24, 0.28, 0.08, 16]} />
+        <meshStandardMaterial color={color} metalness={0.82} roughness={0.26} />
       </mesh>
-      <mesh position={[-0.28, 0.28, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <torusGeometry args={[0.13, 0.045, 8, 14, Math.PI]} />
-        <meshStandardMaterial color={color} metalness={0.55} roughness={0.28} />
+      {/* Stem */}
+      <mesh position={[0, 0.16, 0]}>
+        <cylinderGeometry args={[0.075, 0.11, 0.18, 16]} />
+        <meshStandardMaterial color={color} metalness={0.86} roughness={0.22} />
       </mesh>
-      <mesh position={[0.28, 0.28, 0]} rotation={[0, 0, -Math.PI / 2]}>
-        <torusGeometry args={[0.13, 0.045, 8, 14, Math.PI]} />
-        <meshStandardMaterial color={color} metalness={0.55} roughness={0.28} />
+      {/* Cup body */}
+      <mesh position={[0, 0.35, 0]}>
+        <cylinderGeometry args={[0.23, 0.13, 0.26, 20]} />
+        <meshStandardMaterial
+          color={color}
+          metalness={0.88}
+          roughness={0.2}
+          emissive={unlocked ? "#7c4e12" : "#1c202c"}
+          emissiveIntensity={unlocked ? 0.25 : 0.05}
+        />
+      </mesh>
+      {/* Cup rim */}
+      <mesh position={[0, 0.48, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.23, 0.022, 10, 24]} />
+        <meshStandardMaterial color={unlocked ? "#f7ce75" : "#80889f"} metalness={0.9} roughness={0.18} />
+      </mesh>
+      {/* Handles */}
+      <mesh position={[-0.24, 0.35, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <torusGeometry args={[0.11, 0.028, 8, 16, Math.PI]} />
+        <meshStandardMaterial color={color} metalness={0.84} roughness={0.24} />
+      </mesh>
+      <mesh position={[0.24, 0.35, 0]} rotation={[0, 0, -Math.PI / 2]}>
+        <torusGeometry args={[0.11, 0.028, 8, 16, Math.PI]} />
+        <meshStandardMaterial color={color} metalness={0.84} roughness={0.24} />
       </mesh>
     </group>
   );
 }
 
 function MilestoneTrophies({ verifiedCount }: { verifiedCount: number }) {
-  return <>{[1, 3, 5, 10].map((target, index) => <Trophy key={target} position={[-2.65 + index * 1.77, -0.25, 0]} scale={0.8} unlocked={verifiedCount >= target} />)}</>;
+  return <>{[1, 3, 5, 10].map((target, index) => <Trophy key={target} position={[-2.65 + index * 1.77, -0.25, 0]} scale={0.85} unlocked={verifiedCount >= target} />)}</>;
 }
 
 function Scene({ progress, skills, dark, onSkill }: { progress: number; skills: Skill[]; dark: boolean; onSkill: (skill: Skill | null) => void }) {
   return (
     <>
-      <ambientLight intensity={dark ? 1.15 : 1.65} />
-      <pointLight position={[3, 3, 4]} color="#8175ff" intensity={14} distance={9} />
-      <pointLight position={[-3, -1, 2]} color="#32cdbd" intensity={9} distance={8} />
+      <hemisphereLight args={[dark ? "#b9ceff" : "#ffffff", dark ? "#191e30" : "#8c9bb8", dark ? 0.95 : 1.15]} />
+      <directionalLight position={[4, 6, 5]} color="#fff2dc" intensity={1.9} />
+      <directionalLight position={[-3.5, 2, -2]} color="#635bff" intensity={0.95} />
+      <pointLight position={[-3, -1, 2]} color="#14b8a6" intensity={5.5} distance={9} />
       <ProgressOrb progress={progress} dark={dark} />
       <SkillBars skills={skills} onSelect={onSkill} />
       <Sparkles count={18} scale={[5.8, 3.8, 2]} size={1.3} speed={0.12} opacity={0.32} color={dark ? "#b6c2ff" : "#635bff"} />
-      <OrbitControls enablePan={false} minDistance={4.5} maxDistance={8} rotateSpeed={0.42} enableDamping dampingFactor={0.08} />
+      <OrbitControls enablePan={false} minDistance={4.5} maxDistance={8} rotateSpeed={0.42} enableDamping dampingFactor={0.07} />
     </>
   );
 }
@@ -178,8 +217,7 @@ export function StudentProgressExperience({ total, completed, concepts }: { tota
   useEffect(() => {
     const update = () => {
       setDark(document.documentElement.classList.contains("dark") || window.matchMedia("(prefers-color-scheme: dark)").matches);
-      const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-      setLowPower(!supportsWebGL() || (nav.hardwareConcurrency || 8) <= 4 || Boolean(nav.deviceMemory && nav.deviceMemory <= 4) || Boolean(nav.connection?.saveData));
+      setLowPower(!supportsWebGL());
     };
     update();
     const observer = new MutationObserver(update);
@@ -212,7 +250,7 @@ export function StudentProgressExperience({ total, completed, concepts }: { tota
         <div className="relative h-64 overflow-hidden rounded-lg bg-light-surface-subtle" aria-label={total > 0 ? `${completed} of ${total} assessments completed` : "No published assessments yet"}>
           {use3d ? (
             <Suspense fallback={<div className="grid h-full place-items-center text-light-on-surface-muted">Preparing 3D view…</div>}>
-              <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.4]} camera={{ position: [0, 0, 5.5], fov: 42 }} gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}>
+              <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.5]} camera={{ position: [0, 0, 5.5], fov: 42 }} gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}>
                 <Scene progress={progress} skills={skills.slice(0, 8)} dark={dark} onSkill={setSelected} />
               </Canvas>
             </Suspense>
@@ -289,8 +327,7 @@ export function AssessmentPerformanceChart({ activity }: { activity: AssessmentA
   const [visible, setVisible] = useState(false);
   const root = useRef<HTMLElement>(null);
   useEffect(() => {
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    setLowPower(!supportsWebGL() || (nav.hardwareConcurrency || 8) <= 4 || Boolean(nav.connection?.saveData));
+    setLowPower(!supportsWebGL());
     if (!root.current) return;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: "120px" });
     observer.observe(root.current);
@@ -306,7 +343,7 @@ export function AssessmentPerformanceChart({ activity }: { activity: AssessmentA
       </header>
       {records.length === 0 ? <p className="p-gutter-lg font-body text-body-sm text-light-on-surface-muted">No provisional marks are available yet. The chart will use marks returned by your assessment records.</p> : (
         <>
-          {use3d && <div className="relative h-72 bg-light-surface-subtle"><Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.3]} camera={{ position: [0, 0, 7.8], fov: 42 }} gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}><ambientLight intensity={1.45} /><pointLight position={[1, 4, 4]} color="#8b83ff" intensity={10} /><PerformanceBars records={records} onSelect={setSelected} /><OrbitControls enablePan={false} minDistance={6} maxDistance={10} rotateSpeed={0.4} enableDamping dampingFactor={0.08} /></Canvas>{selected && <div className="absolute left-3 top-3 rounded border border-light-outline-subtle bg-light-surface/95 px-3 py-2 shadow-sm"><strong className="block max-w-64 truncate font-title text-title-md text-light-on-surface">{selected.assessment_title || selected.original_filename || "Assessment"}</strong><span className="font-body text-body-sm text-light-on-surface-muted">{selected.provisional_mark}/100 · {selected.reviewed ? "Faculty reviewed" : "Awaiting review"}</span></div>}</div>}
+          {use3d && <div className="relative h-72 bg-light-surface-subtle"><Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.5]} camera={{ position: [0, 0, 7.8], fov: 42 }} gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}><hemisphereLight args={["#eef3ff", "#252b42", 1.1]} /><directionalLight position={[2, 5, 4]} color="#fff2dc" intensity={1.8} /><directionalLight position={[-3, 2, -2]} color="#635bff" intensity={0.85} /><PerformanceBars records={records} onSelect={setSelected} /><OrbitControls enablePan={false} minDistance={6} maxDistance={10} rotateSpeed={0.4} enableDamping dampingFactor={0.08} /></Canvas>{selected && <div className="absolute left-3 top-3 rounded border border-light-outline-subtle bg-light-surface/95 px-3 py-2 shadow-sm"><strong className="block max-w-64 truncate font-title text-title-md text-light-on-surface">{selected.assessment_title || selected.original_filename || "Assessment"}</strong><span className="font-body text-body-sm text-light-on-surface-muted">{selected.provisional_mark}/100 · {selected.reviewed ? "Faculty reviewed" : "Awaiting review"}</span></div>}</div>}
           <ol className="grid grid-cols-1 gap-2 p-gutter-lg sm:grid-cols-2 lg:grid-cols-3" aria-label="Assessment marks in chronological order">{records.map((item) => <li key={item.submission_id} className="rounded border border-light-outline-subtle p-3"><div className="flex items-start justify-between gap-3"><span className="min-w-0 truncate font-title text-title-md text-light-on-surface">{item.assessment_title || item.original_filename || "Assessment"}</span><span className="shrink-0 font-mono text-mono-md tabular-nums text-light-on-surface">{item.provisional_mark}/100</span></div><div className="mt-1 flex justify-between gap-2 font-body text-body-sm text-light-on-surface-subtle"><time dateTime={item.submitted_at}>{new Date(item.submitted_at.endsWith("Z") || /[+-]\d{2}:?\d{2}$/.test(item.submitted_at) ? item.submitted_at : `${item.submitted_at}Z`).toLocaleDateString()}</time><span>{item.reviewed ? "Faculty reviewed" : "Provisional"}</span></div></li>)}</ol>
         </>
       )}
@@ -334,8 +371,7 @@ export function AchievementMilestones({ verifiedCount }: { verifiedCount: number
     previousVerifiedCount.current = verifiedCount;
   }, [verifiedCount]);
   useEffect(() => {
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    setLowPower(!supportsWebGL() || (nav.hardwareConcurrency || 8) <= 4 || Boolean(nav.connection?.saveData));
+    setLowPower(!supportsWebGL());
     if (!root.current) return;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: "120px" });
     observer.observe(root.current);
@@ -351,8 +387,10 @@ export function AchievementMilestones({ verifiedCount }: { verifiedCount: number
       <div className="grid grid-cols-2 gap-gutter-md border-t border-light-outline-subtle p-gutter-lg sm:grid-cols-4">
         {show3d && (
           <div className="col-span-2 hidden h-32 sm:col-span-4 sm:block" aria-hidden="true">
-            <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.2]} camera={{ position: [0, 0, 7.6], fov: 45 }} gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}>
-              <ambientLight intensity={1.8} /><pointLight position={[2, 2, 3]} intensity={8} color="#ffdb83" />
+            <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.5]} camera={{ position: [0, 0, 7.6], fov: 45 }} gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}>
+              <hemisphereLight args={["#fff7e6", "#23283d", 1.15]} />
+              <directionalLight position={[3, 5, 4]} intensity={2.0} color="#ffe9be" />
+              <directionalLight position={[-3, 2, -2]} intensity={0.8} color="#8f88ff" />
               <MilestoneTrophies verifiedCount={verifiedCount} />
               {celebrating && <Sparkles count={36} scale={[7, 2.8, 1.4]} size={2.6} speed={0.7} color="#ffd46e" />}
             </Canvas>

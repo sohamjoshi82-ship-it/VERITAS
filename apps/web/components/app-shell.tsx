@@ -8,6 +8,7 @@ import {
   Activity,
   Award,
   BarChart3,
+  Box,
   Gauge,
   GraduationCap,
   History,
@@ -33,7 +34,7 @@ import { GlobalSearch, NotificationBell } from "@/components/header-actions";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/lib/types";
 
-const PUBLIC_ROUTES = ["/", "/register", "/activate"];
+const PUBLIC_ROUTES = ["/", "/register", "/activate", "/explore"];
 
 // Routes that belong to a specific role. Paths not listed here are available to
 // any authenticated user (e.g. /account). This blocks a manually-typed URL from
@@ -160,6 +161,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
         { href: "/admin/system-status", label: "System Status", icon: Activity },
         { href: "/admin/audit", label: "Audit Log", icon: ScrollText },
+        { href: "/explore", label: "3D Explorer", icon: Box },
         { href: "/account", label: "Account", icon: UserRound },
       ]
     : isPrivileged
@@ -173,6 +175,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           { href: "/faculty/questions", label: "Question Bank", icon: Library },
           { href: "/faculty/students", label: "Students", icon: Users },
           { href: "/status", label: "System Status", icon: Activity },
+          { href: "/explore", label: "3D Explorer", icon: Box },
           { href: "/account", label: "Account", icon: UserRound },
         ]
       : [
@@ -181,6 +184,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           { href: "/student/performance", label: "Performance", icon: Gauge },
           { href: "/student/history", label: "History", icon: History },
           { href: "/student/portfolio", label: "Portfolio", icon: Award },
+          { href: "/explore", label: "3D Explorer", icon: Box },
           { href: "/account", label: "Account", icon: UserRound },
         ];
 

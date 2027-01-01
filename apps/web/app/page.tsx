@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,6 +8,7 @@ import {
   AlertCircle,
   ArrowRight,
   BookOpenCheck,
+  Box,
   Eye,
   EyeOff,
   GitBranch,
@@ -21,12 +21,8 @@ import {
   Sun,
 } from "lucide-react";
 import { homePathForRole, useAuth } from "@/components/auth-context";
+import LandingHeroScene from "@/components/landing-hero-scene";
 import { cn } from "@/lib/utils";
-
-const LandingHeroScene = dynamic(() => import("@/components/landing-hero-scene"), {
-  ssr: false,
-  loading: () => null,
-});
 
 export default function SignInPage() {
   const router = useRouter();
@@ -63,6 +59,21 @@ export default function SignInPage() {
   const isFaculty = activeRole === "faculty";
   const isAdmin = activeRole === "admin";
 
+  const fillDemoCredentials = (role: "student" | "faculty" | "admin") => {
+    setActiveRole(role);
+    setError(null);
+    if (role === "student") {
+      setEmail("alex.chen@university.edu");
+      setPassword("Student@12345");
+    } else if (role === "faculty") {
+      setEmail("faculty@university.edu");
+      setPassword("Faculty@12345");
+    } else {
+      setEmail("admin@university.edu");
+      setPassword("Admin@12345");
+    }
+  };
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = email.trim();
@@ -93,89 +104,95 @@ export default function SignInPage() {
       transition={{ duration: reducedMotion ? 0 : 0.35 }}
       className="min-h-screen grid grid-cols-1 lg:grid-cols-12"
     >
-      {/* Left brand & geometric proof panel */}
-      <aside className="lg:col-span-6 bg-light-on-background text-dark-on-background flex flex-col justify-between relative overflow-hidden">
+      {/* Left brand & live 3D verification engine showcase */}
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-[#0F121E] text-dark-on-background lg:col-span-6">
         <LandingHeroScene />
-        <svg
-          className="absolute inset-0 w-full h-full opacity-25 pointer-events-none"
-          viewBox="0 0 640 800"
-          fill="none"
+        {/* Soft left-to-right readability scrim (no backdrop-filter over WebGL) */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(108deg, rgba(15,18,30,0.92) 0%, rgba(15,18,30,0.68) 48%, rgba(15,18,30,0.28) 100%)",
+          }}
           aria-hidden="true"
-        >
-          <defs>
-            <pattern id="veritas-grid" width="48" height="48" patternUnits="userSpaceOnUse">
-              <path d="M 48 0 L 0 0 0 48" stroke="#343B54" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="640" height="800" fill="url(#veritas-grid)" />
-          <circle cx="480" cy="180" r="140" stroke="#635BFF" strokeWidth="1.5" strokeDasharray="6 6" />
-          <circle cx="480" cy="180" r="88" stroke="#3478F6" strokeWidth="1.5" />
-          <path d="M160 520 L280 420 L420 480 L520 320" stroke="#14B8A6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="160" cy="520" r="6" fill="#635BFF" />
-          <circle cx="280" cy="420" r="6" fill="#3478F6" />
-          <circle cx="420" cy="480" r="6" fill="#14B8A6" />
-          <circle cx="520" cy="320" r="8" fill="#14B8A6" />
-          <rect x="96" y="140" width="120" height="72" rx="12" stroke="#635BFF" strokeWidth="1.5" />
-          <path d="M126 176 L146 196 L186 156" stroke="#14B8A6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        />
 
-        <header className="relative z-10 flex items-center gap-3 px-gutter-xl lg:px-12 pt-gutter-xl lg:pt-12">
-          <div className="w-10 h-10 rounded-md bg-brand-indigo flex items-center justify-center shadow-sm">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M7 8L3 12L7 16" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M17 8L21 12L17 16" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M9.5 12.5L11.5 14.5L15 10" stroke="#4FDBC8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+        <header className="relative z-10 flex items-center justify-between gap-4 px-gutter-xl pt-gutter-xl lg:px-12 lg:pt-12">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-brand-indigo shadow-sm">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 8L3 12L7 16" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M17 8L21 12L17 16" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M9.5 12.5L11.5 14.5L15 10" stroke="#4FDBC8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-headline text-title-lg tracking-tight text-light-on-primary">VERITAS</span>
+              <span className="font-label text-label-sm text-[#A9B4D0]">Code Understanding &amp; Viva</span>
+            </div>
           </div>
-          <div className="flex flex-col">
-            <span className="font-headline text-title-lg tracking-tight text-light-on-primary">VERITAS</span>
-            <span className="font-label text-label-sm text-dark-on-surface-muted">Code Understanding &amp; Viva</span>
-          </div>
+
+          <Link
+            href="/explore"
+            className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded border border-[#343C5B] bg-[#161A2B]/90 px-3 font-label text-label-sm text-[#E9EEF9] shadow-sm transition-colors hover:border-[#635BFF] hover:bg-[#1E233A]"
+          >
+            <Box className="h-3.5 w-3.5 text-[#4FDBC8]" aria-hidden="true" />
+            <span>Explore 3D Pipeline</span>
+          </Link>
         </header>
 
-        <div className="relative z-10 mx-gutter-xl lg:mx-12 my-gutter-xl max-w-lg flex flex-col gap-gutter-lg">
+        <div className="relative z-10 mx-gutter-xl my-gutter-xl flex max-w-lg flex-col gap-gutter-lg lg:mx-12">
           <motion.h1
             initial={reducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reducedMotion ? 0 : 0.55, delay: reducedMotion ? 0 : 0.1 }}
-            className="font-display text-display-lg-mobile lg:text-display-lg text-light-on-primary text-balance"
+            transition={{ duration: reducedMotion ? 0 : 0.55, delay: reducedMotion ? 0 : 0.08 }}
+            className="font-display text-display-lg-mobile text-light-on-primary text-balance lg:text-display-lg"
           >
             Verify understanding. Reveal real ability.
           </motion.h1>
           <motion.p
             initial={reducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.2 }}
-            className="font-body text-body-lg text-dark-on-surface-muted text-pretty"
+            transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.16 }}
+            className="font-body text-body-lg text-[#C2CCE5] text-pretty"
           >
             Move beyond syntax-only autograders. VERITAS pairs Python AST analysis with
             code-grounded AI viva sessions and transparent, rubric-aligned faculty review.
           </motion.p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-md">
-            <div className="bg-dark-surface border border-dark-outline rounded-md p-gutter-md flex flex-col gap-1.5">
-              <GitBranch className="w-4 h-4 text-brand-teal" aria-hidden="true" />
-              <span className="font-title text-title-md text-dark-on-surface">Python AST</span>
-              <span className="font-body text-body-sm text-dark-on-surface-muted">Structural code parsing</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/explore"
+              className="inline-flex items-center gap-2 rounded bg-[#635BFF] px-4 py-2.5 font-label text-label-md text-white shadow-sm transition-colors hover:bg-[#524AE8]"
+            >
+              <Box className="h-4 w-4" aria-hidden="true" />
+              <span>Launch Interactive 3D View</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-gutter-md pt-gutter-sm sm:grid-cols-3">
+            <div className="flex flex-col gap-1.5 rounded-md border border-[#2C334D] bg-[#141827]/90 p-gutter-md">
+              <GitBranch className="h-4 w-4 text-brand-teal" aria-hidden="true" />
+              <span className="font-title text-title-md text-[#F1F5FF]">Python AST</span>
+              <span className="font-body text-body-sm text-[#A5B0CC]">Structural code parsing</span>
             </div>
-            <div className="bg-dark-surface border border-dark-outline rounded-md p-gutter-md flex flex-col gap-1.5">
-              <MessageSquareCode className="w-4 h-4 text-brand-blue" aria-hidden="true" />
-              <span className="font-title text-title-md text-dark-on-surface">AI Viva</span>
-              <span className="font-body text-body-sm text-dark-on-surface-muted">Code-grounded questions</span>
+            <div className="flex flex-col gap-1.5 rounded-md border border-[#2C334D] bg-[#141827]/90 p-gutter-md">
+              <MessageSquareCode className="h-4 w-4 text-brand-blue" aria-hidden="true" />
+              <span className="font-title text-title-md text-[#F1F5FF]">AI Viva</span>
+              <span className="font-body text-body-sm text-[#A5B0CC]">Code-grounded questions</span>
             </div>
-            <div className="bg-dark-surface border border-dark-outline rounded-md p-gutter-md flex flex-col gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-dark-primary" aria-hidden="true" />
-              <span className="font-title text-title-md text-dark-on-surface">Evidence First</span>
-              <span className="font-body text-body-sm text-dark-on-surface-muted">Faculty-approved grades</span>
+            <div className="flex flex-col gap-1.5 rounded-md border border-[#2C334D] bg-[#141827]/90 p-gutter-md">
+              <ShieldCheck className="h-4 w-4 text-[#938CFF]" aria-hidden="true" />
+              <span className="font-title text-title-md text-[#F1F5FF]">Evidence First</span>
+              <span className="font-body text-body-sm text-[#A5B0CC]">Faculty-approved grades</span>
             </div>
           </div>
         </div>
 
-        {/* Opaque, full-width footer strip keeps the label readable and clear of
-            the decorative mascot illustration at every viewport height. */}
-        <footer className="relative z-10 w-full bg-light-on-background border-t border-dark-outline px-gutter-xl lg:px-12 py-gutter-sm flex items-center justify-between gap-gutter-sm text-dark-on-surface-subtle">
+        <footer className="relative z-10 flex w-full items-center justify-between gap-gutter-sm border-t border-[#252B42] bg-[#0F121E]/95 px-gutter-xl py-gutter-sm text-[#8F9AB8] lg:px-12">
           <span className="font-body text-body-sm">Academic Integrity &amp; Practical Assessment Platform</span>
-          <span className="font-mono text-mono-sm shrink-0">v2.4</span>
+          <span className="font-mono text-mono-sm shrink-0">Northgate University</span>
         </footer>
       </aside>
 
@@ -251,6 +268,17 @@ export default function SignInPage() {
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               <span>Admin</span>
             </motion.button>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 text-body-sm">
+            <span className="text-light-on-surface-subtle">Quick demo access:</span>
+            <button
+              type="button"
+              onClick={() => fillDemoCredentials(activeRole)}
+              className="font-label text-label-sm text-light-primary hover:underline"
+            >
+              Fill {activeRole} credentials
+            </button>
           </div>
 
           <form className="flex flex-col gap-gutter-md" onSubmit={handleSignIn} noValidate>

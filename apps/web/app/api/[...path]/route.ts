@@ -22,7 +22,15 @@ import {
   type StudentDetail,
   type Teacher,
 } from "@/lib/mock-store";
-import type { Assessment, PracticalRun, PracticalTask, Submission } from "@/lib/types";
+import {
+  GeminiConfigError,
+  analyzeSubmissionWithGemini,
+  evaluateVivaAnswerWithGemini,
+  generateVivaQuestionsWithGemini,
+  getGeminiModelName,
+  isGeminiConfigured,
+} from "@/lib/gemini-server";
+import type { Assessment, PracticalRun, PracticalTask, Submission, VivaSession } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -84,20 +92,21 @@ async function handle(
 
   // --- Health ---
   if (method === "GET" && route === "/health") {
+    const geminiReady = isGeminiConfigured();
     return json({
       status: "ok",
       mongodb: "connected",
       docker_sandbox: "unavailable",
       llm_provider: {
-        provider: "offline_preview",
-        model: "demo-cache",
-        configured: false,
-        available: false,
+        provider: "gemini",
+        model: getGeminiModelName(),
+        configured: geminiReady,
+        available: geminiReady,
         rate_limited: false,
         last_error: null,
       },
       sandbox_image: "veritas-sandbox:preview",
-      demo_cache_enabled: true,
+      demo_cache_enabled: false,
       checked_at: nowIso(),
     });
   }
@@ -585,6 +594,7 @@ async function handle(
       source_code = await file.text();
     }
     const asmt = store.assessments.find((a) => a.id === assessment_id) ?? store.assessments[0];
+    const parsed = parsePythonSummary(source_code);
     const sub: Submission & { user_id?: string | null } = {
       id: newId("sub"),
       assessment_id: asmt.id,
@@ -594,7 +604,7 @@ async function handle(
       original_filename,
       source_code,
       explanation,
-      artifact_summary: null,
+      artifact_summary: parsed.ast,
       identified_concepts: [],
       ai_summary: null,
       submitted_at: nowIso(),
@@ -617,17 +627,44 @@ async function handle(
     if (!sub) return err("Submission not found.", 404);
     const parsed = parsePythonSummary(sub.source_code);
     sub.artifact_summary = parsed.ast;
-    sub.identified_concepts = parsed.concepts;
-    sub.ai_summary = parsed.summary;
-    sub.analysis_status = "completed";
-    return json({
-      submission_id: sub.id,
-      analysis_status: "completed",
-      ast_summary: parsed.ast,
-      ai_summary: parsed.summary,
-      identified_concepts: parsed.concepts,
-      llm_source: "demo_cache",
-    });
+
+    try {
+      const geminiResult = await analyzeSubmissionWithGemini(
+        sub.original_filename,
+        sub.source_code,
+        sub.explanation,
+        parsed.ast
+      );
+      sub.ai_summary = geminiResult.ai_summary;
+      sub.identified_concepts = geminiResult.identified_concepts;
+      sub.analysis_status = "completed";
+      return json({
+        submission_id: sub.id,
+        analysis_status: "completed",
+        ast_summary: parsed.ast,
+        ai_summary: geminiResult.ai_summary,
+        identified_concepts: geminiResult.identified_concepts,
+        llm_source: "llm_enhanced",
+        provider: "gemini",
+        model: getGeminiModelName(),
+      });
+    } catch (e) {
+      const status = e instanceof GeminiConfigError ? e.status : 502;
+      const code = e instanceof GeminiConfigError ? e.code : "GEMINI_UPSTREAM_ERROR";
+      const detail =
+        e instanceof Error
+          ? e.message
+          : "Live Gemini code analysis failed.";
+      return NextResponse.json(
+        {
+          detail,
+          error_code: code,
+          ast_summary: parsed.ast,
+          analysis_status: sub.analysis_status,
+        },
+        { status }
+      );
+    }
   }
 
   const subTimelineMatch = route.match(/^\/submissions\/([^/]+)\/timeline$/);
@@ -665,13 +702,53 @@ async function handle(
   if (method === "POST" && vivaStartMatch) {
     const sub = store.submissions.find((s) => s.id === vivaStartMatch[1]);
     if (!sub) return err("Submission not found.", 404);
-    let sess = store.vivaSessions.get(sub.id);
-    if (!sess) {
-      sess = buildVivaSession(sub, false);
+    const existing = store.vivaSessions.get(sub.id);
+    if (existing) {
+      return json(existing);
+    }
+    if (!sub.artifact_summary) {
+      const parsed = parsePythonSummary(sub.source_code);
+      sub.artifact_summary = parsed.ast;
+    }
+    try {
+      const questions = await generateVivaQuestionsWithGemini(
+        sub.id,
+        sub.original_filename,
+        sub.source_code,
+        sub.explanation,
+        sub.artifact_summary,
+        sub.identified_concepts ?? []
+      );
+      const sess: VivaSession = {
+        id: newId("viva"),
+        submission_id: sub.id,
+        questions,
+        answers: [],
+        followups: [],
+        current_question_index: 0,
+        pending_followup: null,
+        session_status: "in_progress",
+        llm_source: "llm_enhanced",
+        generation_metadata: {
+          source: "gemini",
+          provider: "gemini",
+          provider_configured: true,
+          provider_available: true,
+          question_count: questions.length,
+          generated_at: nowIso(),
+        },
+        created_at: nowIso(),
+      };
       store.vivaSessions.set(sub.id, sess);
       sub.viva_status = "in_progress";
+      return json(sess);
+    } catch (e) {
+      const status = e instanceof GeminiConfigError ? e.status : 502;
+      const code = e instanceof GeminiConfigError ? e.code : "GEMINI_UPSTREAM_ERROR";
+      const detail =
+        e instanceof Error ? e.message : "Failed to generate Gemini viva questions.";
+      return err(detail, status, code);
     }
-    return json(sess);
   }
 
   const vivaAnswerMatch = route.match(/^\/viva\/([^/]+)\/answer$/);
@@ -680,33 +757,87 @@ async function handle(
     const sess = Array.from(store.vivaSessions.values()).find((s) => s.id === sessionId);
     if (!sess) return err("Viva session not found.", 404);
     const body = await req.json().catch(() => ({}));
-    sess.answers.push({
-      question_id: String(body.question_id),
-      answer_text: String(body.answer_text || ""),
-      is_followup: Boolean(body.is_followup),
-      demonstrates_understanding: true,
-      assessment_note: "Clear reasoning grounded in the submitted code.",
-      evaluation_source: "demo_cache",
-      confidence: 0.88,
-      evidence: ["Addresses the targeted function and concept."],
-      submitted_at: nowIso(),
-    });
-    sess.pending_followup = null;
-    sess.current_question_index = Math.min(sess.questions.length, sess.current_question_index + 1);
-    const completed = sess.current_question_index >= sess.questions.length;
-    if (completed) {
-      sess.session_status = "completed";
-      const sub = store.submissions.find((s) => s.id === sess.submission_id);
-      if (sub) sub.viva_status = "completed";
+    const sub = store.submissions.find((s) => s.id === sess.submission_id);
+    if (!sub) return err("Submission not found.", 404);
+
+    const questionId = String(body.question_id);
+    const answerText = String(body.answer_text || "").trim();
+    const isFollowup = Boolean(body.is_followup);
+    const currentQ = sess.questions.find((q) => q.id === questionId) ?? sess.questions[sess.current_question_index];
+    if (!currentQ) return err("Active viva question not found.", 400);
+    if (answerText.length < 2) return err("Please write a more complete answer.", 400);
+
+    try {
+      const priorForQ = sess.answers.filter((a) => a.question_id === currentQ.id);
+      const evaluation = await evaluateVivaAnswerWithGemini(
+        sub.source_code,
+        currentQ,
+        answerText,
+        priorForQ,
+        isFollowup
+      );
+
+      sess.answers.push({
+        question_id: currentQ.id,
+        answer_text: answerText,
+        is_followup: isFollowup,
+        demonstrates_understanding: evaluation.demonstrates_understanding,
+        assessment_note: evaluation.assessment_note,
+        evaluation_source: "gemini",
+        confidence: evaluation.confidence,
+        evidence: evaluation.evidence,
+        submitted_at: nowIso(),
+      });
+
+      if (isFollowup && sess.pending_followup) {
+        const fu = sess.followups.find(
+          (f) => f.question_id === currentQ.id && !f.answered
+        );
+        if (fu) fu.answered = true;
+        sess.pending_followup = null;
+      }
+
+      if (evaluation.needs_followup && evaluation.followup_question) {
+        const fuEntry = {
+          question_id: currentQ.id,
+          followup_question: evaluation.followup_question,
+          answered: false,
+          created_at: nowIso(),
+        };
+        sess.followups.push(fuEntry);
+        sess.pending_followup = fuEntry;
+        return json({
+          session: sess,
+          needs_followup: true,
+          followup_question: evaluation.followup_question,
+          assessment_note: evaluation.assessment_note,
+          advance_to_next: false,
+          session_completed: false,
+        });
+      }
+
+      sess.pending_followup = null;
+      sess.current_question_index = Math.min(sess.questions.length, sess.current_question_index + 1);
+      const completed = sess.current_question_index >= sess.questions.length;
+      if (completed) {
+        sess.session_status = "completed";
+        sub.viva_status = "completed";
+      }
+      return json({
+        session: sess,
+        needs_followup: false,
+        followup_question: null,
+        assessment_note: evaluation.assessment_note,
+        advance_to_next: !completed,
+        session_completed: completed,
+      });
+    } catch (e) {
+      const status = e instanceof GeminiConfigError ? e.status : 502;
+      const code = e instanceof GeminiConfigError ? e.code : "GEMINI_UPSTREAM_ERROR";
+      const detail =
+        e instanceof Error ? e.message : "Failed to evaluate viva answer with Gemini.";
+      return err(detail, status, code);
     }
-    return json({
-      session: sess,
-      needs_followup: false,
-      followup_question: null,
-      assessment_note: "Answer recorded.",
-      advance_to_next: !completed,
-      session_completed: completed,
-    });
   }
 
   const vivaGetMatch = route.match(/^\/viva\/([^/]+)$/);

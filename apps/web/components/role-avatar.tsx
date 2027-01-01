@@ -52,35 +52,103 @@ function AvatarFigure({ role }: { role: AvatarRole }) {
   });
 
   return (
-    <Float speed={0.7} rotationIntensity={0.06} floatIntensity={0.1}>
+    <Float speed={0.7} rotationIntensity={0.05} floatIntensity={0.08}>
       <group ref={group}>
+        {/* Head */}
         <mesh position={[0, 1.32, 0]}>
-          <sphereGeometry args={[0.43, 24, 20]} />
-          <meshStandardMaterial color="#e8b99e" roughness={0.78} />
+          <sphereGeometry args={[0.42, 28, 24]} />
+          <meshStandardMaterial color="#e8b99e" roughness={0.72} metalness={0.02} />
         </mesh>
-        <mesh position={[0, 1.54, -0.02]} scale={[1.02, 0.52, 0.95]}>
-          <sphereGeometry args={[0.42, 20, 16]} />
-          <meshStandardMaterial color={role === "student" ? "#2d2945" : "#202a3a"} roughness={0.9} />
+        {/* Hair cap + side volume */}
+        <mesh position={[0, 1.53, -0.025]} scale={[1.03, 0.56, 0.98]}>
+          <sphereGeometry args={[0.42, 24, 18]} />
+          <meshStandardMaterial color={role === "student" ? "#282442" : "#1f293b"} roughness={0.86} metalness={0.04} />
         </mesh>
-        <mesh position={[0, 0.56, 0]}>
-          <capsuleGeometry args={[0.48, 0.62, 4, 14]} />
-          <meshStandardMaterial color={jacket} roughness={0.54} />
+        {/* Ears */}
+        <mesh position={[-0.4, 1.3, 0]}>
+          <sphereGeometry args={[0.07, 12, 10]} />
+          <meshStandardMaterial color="#dfac90" roughness={0.75} />
         </mesh>
-        <mesh position={[0, 1.78, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.86, 0.025, 8, 48]} />
-          <meshBasicMaterial color={role === "student" ? "#a69fff" : "#70e5d7"} />
+        <mesh position={[0.4, 1.3, 0]}>
+          <sphereGeometry args={[0.07, 12, 10]} />
+          <meshStandardMaterial color="#dfac90" roughness={0.75} />
         </mesh>
-        <mesh ref={leftEye} position={[-0.14, 1.35, 0.36]}>
-          <sphereGeometry args={[0.035, 8, 8]} />
-          <meshBasicMaterial color="#292d3b" />
+        {/* Neck */}
+        <mesh position={[0, 0.92, 0]}>
+          <cylinderGeometry args={[0.14, 0.16, 0.22, 16]} />
+          <meshStandardMaterial color="#dda98d" roughness={0.74} />
         </mesh>
-        <mesh ref={rightEye} position={[0.14, 1.35, 0.36]}>
-          <sphereGeometry args={[0.035, 8, 8]} />
-          <meshBasicMaterial color="#292d3b" />
+        {/* Shoulders / Jacket */}
+        <mesh position={[0, 0.5, 0]}>
+          <capsuleGeometry args={[0.47, 0.56, 6, 18]} />
+          <meshStandardMaterial color={jacket} roughness={0.58} metalness={0.12} />
         </mesh>
+        {/* White inner shirt collar */}
+        <mesh position={[0, 0.85, 0.08]} rotation={[0.28, 0, 0]}>
+          <cylinderGeometry args={[0.22, 0.28, 0.14, 16]} />
+          <meshStandardMaterial color="#f1f4fa" roughness={0.68} />
+        </mesh>
+        {/* Metallic shoulder/lapel trim ring */}
+        <mesh position={[0, 0.81, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.31, 0.028, 10, 32]} />
+          <meshStandardMaterial color={role === "student" ? "#a6a0ff" : "#56dfd0"} metalness={0.78} roughness={0.26} />
+        </mesh>
+        {/* Glasses accent for faculty / headphone band for student */}
+        {role === "faculty" ? (
+          <group position={[0, 1.35, 0.36]}>
+            <mesh position={[-0.14, 0, 0]}>
+              <torusGeometry args={[0.085, 0.012, 8, 24]} />
+              <meshStandardMaterial color="#2a3142" metalness={0.82} roughness={0.22} />
+            </mesh>
+            <mesh position={[0.14, 0, 0]}>
+              <torusGeometry args={[0.085, 0.012, 8, 24]} />
+              <meshStandardMaterial color="#2a3142" metalness={0.82} roughness={0.22} />
+            </mesh>
+            <mesh position={[0, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.01, 0.01, 0.11, 8]} />
+              <meshStandardMaterial color="#2a3142" metalness={0.82} roughness={0.22} />
+            </mesh>
+          </group>
+        ) : (
+          <group position={[0, 1.35, 0]}>
+            <mesh rotation={[0, 0, 0]}>
+              <torusGeometry args={[0.45, 0.022, 10, 28, Math.PI]} />
+              <meshStandardMaterial color="#c9d2e6" metalness={0.82} roughness={0.25} />
+            </mesh>
+            <mesh position={[-0.45, -0.02, 0]} rotation={[0, Math.PI / 2, 0]}>
+              <cylinderGeometry args={[0.095, 0.095, 0.06, 16]} />
+              <meshStandardMaterial color="#635bff" metalness={0.5} roughness={0.32} />
+            </mesh>
+            <mesh position={[0.45, -0.02, 0]} rotation={[0, Math.PI / 2, 0]}>
+              <cylinderGeometry args={[0.095, 0.095, 0.06, 16]} />
+              <meshStandardMaterial color="#635bff" metalness={0.5} roughness={0.32} />
+            </mesh>
+          </group>
+        )}
+        {/* Precision metallic outer halo */}
+        <mesh position={[0, 1.82, 0]} rotation={[Math.PI / 2.08, 0.12, 0]}>
+          <torusGeometry args={[0.84, 0.024, 10, 56]} />
+          <meshStandardMaterial
+            color={role === "student" ? "#9e97ff" : "#5be2d2"}
+            emissive={role === "student" ? "#463cd4" : "#0e8a7d"}
+            emissiveIntensity={0.35}
+            metalness={0.82}
+            roughness={0.22}
+          />
+        </mesh>
+        {/* Eyes */}
+        <mesh ref={leftEye} position={[-0.14, 1.35, 0.365]}>
+          <sphereGeometry args={[0.036, 10, 10]} />
+          <meshStandardMaterial color="#1f2433" roughness={0.18} metalness={0.1} />
+        </mesh>
+        <mesh ref={rightEye} position={[0.14, 1.35, 0.365]}>
+          <sphereGeometry args={[0.036, 10, 10]} />
+          <meshStandardMaterial color="#1f2433" roughness={0.18} metalness={0.1} />
+        </mesh>
+        {/* Smile */}
         <mesh position={[0, 1.24, 0.4]} rotation={[0, 0, Math.PI]}>
-          <torusGeometry args={[0.07, 0.012, 8, 20, Math.PI]} />
-          <meshBasicMaterial color="#a75b50" />
+          <torusGeometry args={[0.068, 0.012, 8, 20, Math.PI]} />
+          <meshStandardMaterial color="#a75b50" roughness={0.62} />
         </mesh>
       </group>
     </Float>
@@ -149,8 +217,7 @@ export default function RoleAvatar({
     const context = canvas.getContext("webgl2") || canvas.getContext("webgl");
     const webgl = Boolean(context);
     context?.getExtension("WEBGL_lose_context")?.loseContext();
-    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-    setSupported(webgl && (nav.hardwareConcurrency || 8) > 4 && !(nav.deviceMemory && nav.deviceMemory <= 4) && !nav.connection?.saveData);
+    setSupported(webgl);
   }, []);
   const use3d = mode === "3d" && supported && !reducedMotion;
   return (
@@ -167,8 +234,14 @@ export default function RoleAvatar({
           aria-label={`${title} avatar for ${name}`}
         >
           {use3d ? (
-            <Canvas dpr={[1, 1.25]} camera={{ position: [0, 0.55, 4.4], fov: 38 }} gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}>
-              <ambientLight intensity={1.55} /><pointLight position={[2, 3, 4]} color="#a8a1ff" intensity={10} />
+            <Canvas
+              dpr={[1, 1.5]}
+              camera={{ position: [0, 0.65, 4.35], fov: 36 }}
+              gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
+            >
+              <hemisphereLight args={["#eef3ff", "#252b42", 1.1]} />
+              <directionalLight position={[3, 4.5, 4]} color="#fff3e0" intensity={1.8} />
+              <directionalLight position={[-3, 2, -2]} color={role === "student" ? "#8b83ff" : "#3ed3c2"} intensity={0.95} />
               <AvatarFigure role={role} />
             </Canvas>
           ) : (
