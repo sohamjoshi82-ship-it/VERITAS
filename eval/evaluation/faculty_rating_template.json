@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "dataset_status": "synthetic_pending_faculty_review",
+  "benchmark_run_id": "",
+  "case_id": "",
+  "provider": "",
+  "model": "",
+  "reviewer_id": "",
+  "reviewed_at_utc": "",
+  "ratings": [
+    {
+      "question_id": "q1",
+      "question_relevance": null,
+      "technical_correctness": null,
+      "submission_grounding": null,
+      "rubric_alignment": null,
+      "difficulty_appropriateness": null,
+      "comments": ""
+    }
+  ],
+  "scale": "Each rating is an independent integer from 1 (unacceptable) through 5 (strong). Leave the template values null until a faculty reviewer scores the item.",
+  "reviewer_conflict_or_context": ""
+}

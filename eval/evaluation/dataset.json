@@ -1,0 +1,89 @@
+{
+  "version": "2.0",
+  "dataset_status": "synthetic_examples_pending_faculty_review",
+  "privacy": "All cases are clearly labelled synthetic examples. No student submissions or personal data are included. Faculty approval has not been claimed.",
+  "rating_dimensions": ["question_relevance", "technical_correctness", "submission_grounding", "rubric_alignment", "difficulty_appropriateness"],
+  "rating_scale": "1-5 integer; 1 = unacceptable, 3 = mixed, 5 = strong. Faculty reviewers should rate independently before any consensus review.",
+  "cases": [
+    {
+      "id": "lru-cache", "source": "samples/lru_cache.py", "topics": ["arrays", "object-oriented programming", "algorithmic complexity", "debugging and edge cases"],
+      "expected_symbols": ["LRUCache", "__init__", "get", "put"], "relevance_terms": ["cache", "capacity", "evict", "least recently used", "key", "value", "ordered dictionary"], "rubric_tags": ["capacity validation", "least recently used eviction", "cache hit update"],
+      "learning_objectives": ["Trace cache lookup and update behavior", "Explain capacity edge cases", "Analyze dictionary operation complexity"], "expected_concepts": ["hash map", "eviction policy", "recency ordering", "constant-time operations"],
+      "expected_evidence": ["A source pointer to get or put", "An explanation of recency changes on a cache hit", "An edge case such as zero capacity or missing key"],
+      "faculty_rubric": [{"criterion_name":"Cache behavior","weight":45,"description":"Correct lookup, update, and least-recently-used eviction behavior."},{"criterion_name":"Capacity and edge cases","weight":30,"description":"Handles zero capacity, misses, and capacity boundaries safely."},{"criterion_name":"Complexity","weight":25,"description":"Explains the time and space cost of cache operations."}],
+      "acceptable_questions": ["What changes in the recency order after get returns a cached value?", "How does put evict the least recently used entry when capacity is full?"], "known_edge_cases": ["zero capacity", "cache miss", "updating an existing key", "evicting from a full cache"], "review_status":"synthetic_pending_faculty_review", "faculty_ratings": []
+    },
+    {
+      "id": "binary-search-range", "source": "samples/binary_search_range.py", "topics": ["searching", "arrays", "debugging and edge cases", "algorithmic complexity"],
+      "expected_symbols": ["find_first", "find_last", "count_occurrences"], "relevance_terms": ["binary search", "target", "occurrence", "first", "last", "sorted", "index", "range"], "rubric_tags": ["binary search invariant", "first last duplicate occurrence", "empty absent target"],
+      "learning_objectives": ["Explain a binary-search invariant", "Handle duplicates and absent targets", "Relate loop iterations to logarithmic complexity"], "expected_concepts": ["sorted input", "lower bound", "upper bound", "loop invariant"],
+      "expected_evidence": ["A source pointer to first/last search logic", "A correct explanation for duplicate values", "A boundary explanation for empty or absent targets"],
+      "faculty_rubric": [{"criterion_name":"Search correctness","weight":50,"description":"Uses a valid binary-search invariant and returns first and last matching positions."},{"criterion_name":"Boundary handling","weight":30,"description":"Handles empty input, absent targets, and duplicate values."},{"criterion_name":"Complexity","weight":20,"description":"Explains logarithmic search complexity."}],
+      "acceptable_questions": ["Why does find_first continue searching after it finds target?", "What result is returned for an empty list?"], "known_edge_cases": ["empty list", "target absent", "all values equal", "target at either boundary"], "review_status":"synthetic_pending_faculty_review", "faculty_ratings": []
+    },
+    {
+      "id": "dijkstra-router", "source": "samples/dijkstra_router.py", "topics": ["graphs", "searching", "algorithmic complexity", "debugging and edge cases"],
+      "expected_symbols": ["shortest_paths"], "relevance_terms": ["shortest path", "distance", "graph", "neighbor", "weight", "heap", "priority", "relax"], "rubric_tags": ["priority queue relaxation", "stale queue entry", "unreachable vertices"],
+      "learning_objectives": ["Trace Dijkstra relaxation", "Explain priority queue behavior", "Identify unsupported negative-weight assumptions"], "expected_concepts": ["weighted graph", "priority queue", "relaxation", "unreachable vertex"],
+      "expected_evidence": ["A source pointer to shortest_paths", "An explanation of stale heap entries", "A clear statement of graph weight assumptions"],
+      "faculty_rubric": [{"criterion_name":"Shortest-path correctness","weight":50,"description":"Relaxes weighted graph edges using a priority queue."},{"criterion_name":"Graph edge cases","weight":25,"description":"Handles stale queue entries and unreachable vertices."},{"criterion_name":"Complexity","weight":25,"description":"Explains the cost of heap operations and edge relaxation."}],
+      "acceptable_questions": ["Why can a vertex appear in the heap more than once?", "How is an unreachable vertex represented in the returned distances?"], "known_edge_cases": ["disconnected graph", "stale queue entry", "zero-weight edge", "negative weights are not supported"], "review_status":"synthetic_pending_faculty_review", "faculty_ratings": []
+    },
+    {
+      "id": "array-rotation-pairs", "source": "samples/array_rotation.py", "topics": ["arrays", "hash maps", "algorithmic complexity", "debugging and edge cases"],
+      "expected_symbols": ["rotate_left", "count_pairs_with_sum"], "relevance_terms": ["array", "rotate", "shift", "modulo", "pair", "target", "frequency"], "rubric_tags": ["rotation normalization", "duplicate pair counting", "linear traversal"],
+      "learning_objectives": ["Normalize rotations by array length", "Count pairs using prior frequencies", "Explain time and space trade-offs"], "expected_concepts": ["modulo", "frequency map", "array slicing", "pair counting"],
+      "expected_evidence": ["A source pointer to the modulo or frequency update", "An example involving duplicate values", "A valid complexity explanation"],
+      "faculty_rubric": [{"criterion_name":"Array transformation","weight":35,"description":"Rotates values correctly for positive, oversized, and empty-input cases."},{"criterion_name":"Pair counting","weight":40,"description":"Counts index pairs once and handles repeated values correctly."},{"criterion_name":"Complexity","weight":25,"description":"Explains the time and auxiliary-space costs."}],
+      "acceptable_questions": ["Why is steps reduced modulo the array length?", "How does the frequency map avoid counting a pair twice?"], "known_edge_cases": ["empty list", "steps larger than length", "negative steps", "duplicate values", "target twice one value"], "review_status":"synthetic_pending_faculty_review", "faculty_ratings": []
+    },
+    {
+      "id": "linked-list-reversal", "source": "samples/linked_list.py", "topics": ["linked lists", "object-oriented programming", "debugging and edge cases"],
+      "expected_symbols": ["Node", "append", "reverse"], "relevance_terms": ["linked list", "node", "next", "head", "reverse", "pointer"], "rubric_tags": ["pointer rewiring", "empty and singleton list", "append traversal"],
+      "learning_objectives": ["Track linked-list pointer changes", "Explain traversal cost", "Handle empty and singleton lists"], "expected_concepts": ["node", "head pointer", "previous/current/following", "in-place reversal"],
+      "expected_evidence": ["A source pointer to pointer reassignment", "An explanation that preserves the next node before rewiring", "A valid empty-list result"],
+      "faculty_rubric": [{"criterion_name":"List operations","weight":45,"description":"Append and reverse preserve the expected node order and links."},{"criterion_name":"Pointer safety","weight":35,"description":"Avoids losing the remaining chain while rewiring links."},{"criterion_name":"Edge cases and complexity","weight":20,"description":"Handles empty and singleton lists and explains traversal cost."}],
+      "acceptable_questions": ["Why is following saved before current.next is changed?", "What does reverse return when head is None?"], "known_edge_cases": ["empty list", "one node", "append to empty list", "reversal of multiple nodes"], "review_status":"synthetic_pending_faculty_review", "faculty_ratings": []
+    },
+    {
+      "id": "stack-circular-queue", "source": "samples/stack_queue.py", "topics": ["stacks", "queues", "object-oriented programming", "debugging and edge cases"],
+      "expected_symbols": ["Stack", "push", "pop", "CircularQueue", "enqueue", "dequeue"], "relevance_terms": ["stack", "queue", "lifo", "fifo", "capacity", "head", "tail", "wrap"], "rubric_tags": ["stack underflow", "circular index arithmetic", "full and empty queue"],
+      "learning_objectives": ["Distinguish LIFO and FIFO behavior", "Trace circular indices", "Explain overflow and underflow behavior"], "expected_concepts": ["stack", "circular buffer", "head", "size", "modulo wraparound"],
+      "expected_evidence": ["A source pointer to pop or dequeue boundary checks", "A traced wraparound example", "An explanation of capacity handling"],
+      "faculty_rubric": [{"criterion_name":"ADT behavior","weight":40,"description":"Stack and queue operations preserve their LIFO and FIFO contracts."},{"criterion_name":"Circular buffer correctness","weight":40,"description":"Index arithmetic wraps correctly and maintains head and size."},{"criterion_name":"Error and boundary handling","weight":20,"description":"Handles full, empty, and invalid-capacity cases safely."}],
+      "acceptable_questions": ["How does the queue compute the insertion index after wraparound?", "What condition causes dequeue to raise instead of returning a value?"], "known_edge_cases": ["capacity one", "queue full", "queue empty", "invalid zero capacity", "head wraps past final slot"], "review_status":"synthetic_pending_faculty_review", "faculty_ratings": []
+    },
+    {
+      "id": "tree-inorder", "source": "samples/tree_traversal.py", "topics": ["trees", "recursion", "object-oriented programming", "debugging and edge cases"],
+      "expected_symbols": ["TreeNode", "insert", "inorder"], "relevance_terms": ["tree", "node", "left", "right", "inorder", "stack", "traversal"], "rubric_tags": ["binary search tree insertion", "iterative inorder order", "duplicate policy"],
+      "learning_objectives": ["Explain binary search tree ordering", "Trace iterative inorder traversal", "Identify duplicate-value policy"], "expected_concepts": ["binary search tree", "inorder traversal", "explicit stack", "duplicate handling"],
+      "expected_evidence": ["A source pointer to left/right insertion", "A trace of the explicit traversal stack", "The code's duplicate behavior"],
+      "faculty_rubric": [{"criterion_name":"BST insertion","weight":40,"description":"Places smaller and larger keys according to the tree ordering rule."},{"criterion_name":"Traversal correctness","weight":40,"description":"Produces sorted inorder output using the explicit stack correctly."},{"criterion_name":"Edge cases","weight":20,"description":"Handles empty input and states how duplicate values are treated."}],
+      "acceptable_questions": ["Why does inorder traversal produce sorted values for this tree?", "What happens when insert receives a value equal to an existing node?"], "known_edge_cases": ["empty tree", "duplicate key", "skewed tree", "single node"], "review_status":"synthetic_pending_faculty_review", "faculty_ratings": []
+    },
+    {
+      "id": "recursive-merge-sort", "source": "samples/merge_sort.py", "topics": ["sorting", "recursion", "arrays", "algorithmic complexity"],
+      "expected_symbols": ["merge_sort"], "relevance_terms": ["merge", "sort", "recursive", "middle", "split", "stable", "complexity"], "rubric_tags": ["base case", "merge ordering", "divide-and-conquer complexity"],
+      "learning_objectives": ["Explain recursive decomposition", "Trace merge ordering", "Analyze time and auxiliary space"], "expected_concepts": ["base case", "divide and conquer", "merge phase", "stable comparison"],
+      "expected_evidence": ["A pointer to the base case or merge loop", "An example with equal values", "A justified complexity statement"],
+      "faculty_rubric": [{"criterion_name":"Sorting correctness","weight":45,"description":"Returns values in nondecreasing order, including duplicates."},{"criterion_name":"Recursive reasoning","weight":30,"description":"Explains the base case and how subproblems are combined."},{"criterion_name":"Complexity","weight":25,"description":"Explains time and auxiliary-space growth."}],
+      "acceptable_questions": ["Why does the base case return a copy?", "What role does <= play when the left and right values are equal?"], "known_edge_cases": ["empty list", "single item", "duplicate values", "already sorted values"], "review_status":"synthetic_pending_faculty_review", "faculty_ratings": []
+    },
+    {
+      "id": "memoized-fibonacci", "source": "samples/recursion_memo.py", "topics": ["recursion", "dynamic programming", "debugging and edge cases", "algorithmic complexity"],
+      "expected_symbols": ["fibonacci"], "relevance_terms": ["fibonacci", "memo", "recursive", "base case", "cache", "negative"], "rubric_tags": ["negative input validation", "memoization reuse", "base cases"],
+      "learning_objectives": ["Trace recursive calls", "Explain memoization reuse", "Compare recursive complexity before and after memoization"], "expected_concepts": ["recursive recurrence", "memo dictionary", "base values", "input validation"],
+      "expected_evidence": ["A source pointer to input validation or memo lookup", "An explanation of how memo prevents repeated work", "An identified base case"],
+      "faculty_rubric": [{"criterion_name":"Recursive correctness","weight":40,"description":"Returns correct Fibonacci values and rejects negative inputs."},{"criterion_name":"Memoization","weight":35,"description":"Reuses cached subproblem results and avoids repeated exponential work."},{"criterion_name":"Complexity and edge cases","weight":25,"description":"Explains base cases and the memoized time/space costs."}],
+      "acceptable_questions": ["Why is memo initialized only when it is None?", "How many distinct subproblems are computed with memoization?"], "known_edge_cases": ["n below zero", "n equals zero", "n equals one", "caller supplies partial memo"], "review_status":"synthetic_pending_faculty_review", "faculty_ratings": []
+    },
+    {
+      "id": "exception-file-reader", "source": "samples/exception_file_reader.py", "topics": ["exception handling", "object-oriented programming", "debugging and edge cases"],
+      "expected_symbols": ["read_integer", "average"], "relevance_terms": ["exception", "file", "integer", "encoding", "average", "empty", "valueerror"], "rubric_tags": ["specific exception handling", "context-managed file", "empty input behavior"],
+      "learning_objectives": ["Distinguish file and conversion failures", "Explain context-manager cleanup", "Define empty-input behavior"], "expected_concepts": ["try/except", "FileNotFoundError", "ValueError chaining", "context manager"],
+      "expected_evidence": ["A source pointer to separate exception branches", "An explanation of the with block", "A description of average on an empty list"],
+      "faculty_rubric": [{"criterion_name":"Exception correctness","weight":45,"description":"Handles missing files separately from malformed integer content."},{"criterion_name":"Resource management","weight":25,"description":"Uses the context manager so the file closes on success and failure."},{"criterion_name":"Boundary behavior","weight":30,"description":"Defines clear behavior for empty input and preserves useful error context."}],
+      "acceptable_questions": ["Why is FileNotFoundError handled separately from ValueError?", "What does average return when values is empty?"], "known_edge_cases": ["missing path", "blank line", "non-integer text", "empty list", "multiple file lines"], "review_status":"synthetic_pending_faculty_review", "faculty_ratings": []
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "concept_extraction": {
+    "artifact_summary": "The submission implements an `LRUCache` class backed by `collections.OrderedDict`. It supports O(1) `get` and `put` operations by moving accessed keys to the end and evicting the least recently used item from the front.",
+    "concepts": [
+      {
+        "name": "LRU Eviction Policy",
+        "functions": ["get", "put"],
+        "line_range": "11-23",
+        "explanation": "Maintains recency order via `move_to_end` and evicts the oldest entry with `popitem(last=False)`."
+      },
+      {
+        "name": "Ordered Hash Map (OrderedDict)",
+        "functions": ["__init__", "get", "put"],
+        "line_range": "5-23",
+        "explanation": "Combines dictionary key lookup with doubly-linked insertion/access ordering."
+      }
+    ]
+  },
+  "question_generation": {
+    "questions": [
+      {
+        "question_text": "In `get` (lines 11-15), why is `self.cache.move_to_end(key)` called before returning `self.cache[key]`?",
+        "question_type": "explain_implementation",
+        "source_pointer": {"function_name": "get", "start_line": 11, "end_line": 15},
+        "related_concept": "LRU Eviction Policy",
+        "difficulty": "foundational",
+        "evaluation_focus": "Explains that reading a key counts as recent use, preventing it from being evicted next."
+      },
+      {
+        "question_text": "In `put` (line 22), what would happen if `popitem(last=False)` were changed to `popitem(last=True)`?",
+        "question_type": "logical_issue",
+        "source_pointer": {"function_name": "put", "start_line": 17, "end_line": 23},
+        "related_concept": "LRU Eviction Policy",
+        "difficulty": "intermediate",
+        "evaluation_focus": "Identifies that `last=True` evicts the most recently used item (LIFO/MRU) instead of LRU."
+      },
+      {
+        "question_text": "Why did you choose `OrderedDict` in `__init__` (line 9) instead of a plain Python `list` for tracking recency?",
+        "question_type": "design_choice",
+        "source_pointer": {"function_name": "__init__", "start_line": 5, "end_line": 9},
+        "related_concept": "Ordered Hash Map (OrderedDict)",
+        "difficulty": "intermediate",
+        "evaluation_focus": "Contrasts O(1) `move_to_end` and `popitem` with O(n) list removal/reinsertion."
+      },
+      {
+        "question_text": "Trace `c = LRUCache(2); c.put(1, 10); c.put(2, 20); c.get(1); c.put(3, 30)`. Which key is evicted and why?",
+        "question_type": "predict_output",
+        "source_pointer": {"function_name": "put", "start_line": 17, "end_line": 23},
+        "related_concept": "LRU Eviction Policy",
+        "difficulty": "foundational",
+        "evaluation_focus": "Traces that `get(1)` refreshes key 1, so key 2 is evicted when key 3 is inserted."
+      },
+      {
+        "question_text": "What is the time complexity of `get` and `put` in your `LRUCache`, and what is the space complexity?",
+        "question_type": "complexity_tradeoff",
+        "source_pointer": {"function_name": "LRUCache", "start_line": 4, "end_line": 23},
+        "related_concept": "Ordered Hash Map (OrderedDict)",
+        "difficulty": "intermediate",
+        "evaluation_focus": "States O(1) time for both operations and O(capacity) space."
+      }
+    ]
+  },
+  "viva_followup_q0": {"demonstrates_understanding": true, "needs_followup": false, "assessment_note": "Correctly explained recency refresh on read.", "followup_question": null},
+  "viva_followup_q1": {"demonstrates_understanding": true, "needs_followup": false, "assessment_note": "Identified that `last=True` would evict the most recently used key.", "followup_question": null},
+  "viva_followup_q2": {"demonstrates_understanding": true, "needs_followup": false, "assessment_note": "Clearly contrasted O(1) OrderedDict operations against O(n) list shifts.", "followup_question": null},
+  "viva_followup_q3": {"demonstrates_understanding": true, "needs_followup": false, "assessment_note": "Accurately traced key 2 eviction after `get(1)`.", "followup_question": null},
+  "viva_followup_q4": {"demonstrates_understanding": true, "needs_followup": false, "assessment_note": "Correctly stated O(1) time and O(capacity) space.", "followup_question": null},
+  "practical_generation": {
+    "task_description": "Extend `LRUCache` with a `peek(self, key: int) -> int` method that returns the value for `key` (or `-1` if missing) WITHOUT updating the key's recency order in the cache.",
+    "task_type": "modification",
+    "starter_code": "from collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be positive\")\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key: int) -> int:\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            self.cache.move_to_end(key)\n            self.cache[key] = value\n            return\n        if len(self.cache) >= self.capacity:\n            self.cache.popitem(last=False)\n        self.cache[key] = value\n\n    # TODO: Add peek(self, key: int) -> int without changing recency\n",
+    "reference_solution": "from collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be positive\")\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key: int) -> int:\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def peek(self, key: int) -> int:\n        return self.cache.get(key, -1)\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            self.cache.move_to_end(key)\n            self.cache[key] = value\n            return\n        if len(self.cache) >= self.capacity:\n            self.cache.popitem(last=False)\n        self.cache[key] = value\n",
+    "test_cases": [
+      {
+        "name": "peek_existing_no_refresh",
+        "description": "peek returns value without refreshing recency",
+        "test_code": "c = LRUCache(2)\nc.put(1, 10)\nc.put(2, 20)\nassert c.peek(1) == 10\nc.put(3, 30)\nassert c.get(1) == -1\nassert c.get(2) == 20"
+      },
+      {
+        "name": "peek_missing",
+        "description": "peek returns -1 for missing key",
+        "test_code": "c = LRUCache(2)\nassert c.peek(99) == -1"
+      }
+    ]
+  },
+  "evidence_generation": {
+    "overall_summary": "Although AI assistance was disclosed in the written explanation, the student demonstrated genuine understanding of `OrderedDict` mechanics, LRU eviction invariants, and successfully implemented the `peek` modification.",
+    "rubric_results": [
+      {
+        "criterion_name": "Algorithmic Logic & Correctness",
+        "status": "Supported",
+        "supporting_code_evidence": ["`get` (lines 11-15) and `put` (lines 17-23) maintain LRU ordering and capacity bounds."],
+        "supporting_viva_evidence": ["Student traced eviction order accurately and explained `popitem(last=False)`."],
+        "practical_execution_evidence": "All `peek` sandbox tests passed.",
+        "explanation": "Demonstrated clear mental model of recency tracking.",
+        "confidence_limitations": "None"
+      },
+      {
+        "criterion_name": "Data Structure & Complexity Reasoning",
+        "status": "Supported",
+        "supporting_code_evidence": ["Uses `OrderedDict` for O(1) `move_to_end` and `popitem`."],
+        "supporting_viva_evidence": ["Explained O(1) time vs O(n) list-based alternatives."],
+        "practical_execution_evidence": "Implemented `peek` without disrupting O(1) structure.",
+        "explanation": "Strong grasp of why `OrderedDict` is appropriate.",
+        "confidence_limitations": "None"
+      },
+      {
+        "criterion_name": "Practical Code Modification",
+        "status": "Supported",
+        "supporting_code_evidence": ["Added `peek` method cleanly inside `LRUCache`."],
+        "supporting_viva_evidence": ["Understood difference between `get` (mutates recency) and read-only lookup."],
+        "practical_execution_evidence": "Docker sandbox execution passed 2/2 tests.",
+        "explanation": "Practical task verified non-mutating cache access.",
+        "confidence_limitations": "None"
+      },
+      {
+        "criterion_name": "Code Structure & Clarity",
+        "status": "Supported",
+        "supporting_code_evidence": ["Clean class encapsulation with capacity validation in `__init__` (lines 6-7)."],
+        "supporting_viva_evidence": ["Explanation accurately described `move_to_end` and `popitem` roles."],
+        "practical_execution_evidence": "Clean execution.",
+        "explanation": "Student's explanation aligns with the implementation.",
+        "confidence_limitations": "None"
+      }
+    ]
+  }
+}

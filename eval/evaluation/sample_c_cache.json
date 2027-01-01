@@ -1,0 +1,142 @@
+{
+  "concept_extraction": {
+    "artifact_summary": "The submission implements Dijkstra's single-source shortest path algorithm in `shortest_paths` using a min-heap (`heapq`) and a distance dictionary, including a stale-entry guard.",
+    "concepts": [
+      {
+        "name": "Dijkstra's Shortest Path & Relaxation",
+        "functions": ["shortest_paths"],
+        "line_range": "4-19",
+        "explanation": "Greedily expands the closest unvisited node and relaxes outgoing weighted edges."
+      },
+      {
+        "name": "Priority Queue & Stale Entry Skipping",
+        "functions": ["shortest_paths"],
+        "line_range": "9-12",
+        "explanation": "Pops `(current_dist, node)` from `heapq` and skips outdated heap entries where `current_dist > distances[node]`."
+      }
+    ]
+  },
+  "question_generation": {
+    "questions": [
+      {
+        "question_text": "In `shortest_paths` (lines 11-12), why is `if current_dist > distances[node]: continue` necessary?",
+        "question_type": "explain_implementation",
+        "source_pointer": {"function_name": "shortest_paths", "start_line": 9, "end_line": 13},
+        "related_concept": "Priority Queue & Stale Entry Skipping",
+        "difficulty": "intermediate",
+        "evaluation_focus": "Explains that `heapq` cannot decrease-key in place, so duplicate entries exist and outdated ones must be skipped."
+      },
+      {
+        "question_text": "What happens in `shortest_paths` (lines 13-17) if a graph contains a negative edge weight?",
+        "question_type": "logical_issue",
+        "source_pointer": {"function_name": "shortest_paths", "start_line": 13, "end_line": 17},
+        "related_concept": "Dijkstra's Shortest Path & Relaxation",
+        "difficulty": "advanced",
+        "evaluation_focus": "Identifies that Dijkstra's greedy assumption fails on negative weights."
+      },
+      {
+        "question_text": "Why does line 15 use `distances.get(neighbor, float('inf'))` instead of `distances[neighbor]`?",
+        "question_type": "design_choice",
+        "source_pointer": {"function_name": "shortest_paths", "start_line": 14, "end_line": 17},
+        "related_concept": "Defensive Dictionary Lookup",
+        "difficulty": "foundational",
+        "evaluation_focus": "Explains handling sink nodes that do not appear as top-level keys in `graph`."
+      },
+      {
+        "question_text": "If `graph = {'A': [('B', 4), ('C', 1)], 'C': [('B', 2)], 'B': []}`, what is `distances['B']` when `start = 'A'`?",
+        "question_type": "predict_output",
+        "source_pointer": {"function_name": "shortest_paths", "start_line": 4, "end_line": 19},
+        "related_concept": "Dijkstra's Shortest Path & Relaxation",
+        "difficulty": "foundational",
+        "evaluation_focus": "Traces A->C->B yielding 3 instead of 4."
+      },
+      {
+        "question_text": "What is the time complexity of `shortest_paths` using `heapq` for a graph with V vertices and E edges?",
+        "question_type": "complexity_tradeoff",
+        "source_pointer": {"function_name": "shortest_paths", "start_line": 4, "end_line": 19},
+        "related_concept": "Asymptotic Complexity",
+        "difficulty": "intermediate",
+        "evaluation_focus": "States O((V + E) log V) or O(E log V) due to heap operations."
+      }
+    ]
+  },
+  "viva_followup_q0": {
+    "demonstrates_understanding": false,
+    "needs_followup": true,
+    "assessment_note": "Answer did not explain duplicate/stale heap entries caused by lack of decrease-key.",
+    "followup_question": "When a shorter path to `neighbor` is found at line 16, a new tuple is pushed to `heap`. What happens to the older tuple for that same node still sitting in `heap`?"
+  },
+  "viva_followup_q1": {
+    "demonstrates_understanding": false,
+    "needs_followup": true,
+    "assessment_note": "Student could not explain why negative edge weights break greedy relaxation.",
+    "followup_question": "Suppose node X is popped with distance 5, and later an edge with weight -3 leads to X with total distance 2. Why might the algorithm miss or mishandle this?"
+  },
+  "viva_followup_q2": {
+    "demonstrates_understanding": false,
+    "needs_followup": true,
+    "assessment_note": "Vague answer regarding `distances.get(neighbor, float('inf'))`.",
+    "followup_question": "What exception would occur at line 15 if a neighbor node has no outgoing edges and wasn't listed as a key in `graph`?"
+  },
+  "viva_followup_q3": {"demonstrates_understanding": true, "needs_followup": false, "assessment_note": "Correctly computed distance 3 via A -> C -> B.", "followup_question": null},
+  "viva_followup_q4": {"demonstrates_understanding": false, "needs_followup": true, "assessment_note": "Did not account for logarithmic heap push/pop cost.", "followup_question": "Each `heapq.heappop` and `heapq.heappush` takes what time complexity relative to heap size?"} ,
+  "practical_generation": {
+    "task_description": "Modify `shortest_paths(graph, start)` so that it returns a tuple `(distances, unreachable_nodes)` where `unreachable_nodes` is a sorted list of all node names in `distances` whose shortest distance remains `float('inf')`.",
+    "task_type": "modification",
+    "starter_code": "import heapq\n\n\ndef shortest_paths(graph, start):\n    distances = {node: float(\"inf\") for node in graph}\n    distances[start] = 0\n    heap = [(0, start)]\n\n    while heap:\n        current_dist, node = heapq.heappop(heap)\n        if current_dist > distances[node]:\n            continue\n        for neighbor, weight in graph.get(node, []):\n            candidate = current_dist + weight\n            if candidate < distances.get(neighbor, float(\"inf\")):\n                distances[neighbor] = candidate\n                heapq.heappush(heap, (candidate, neighbor))\n\n    # TODO: Return (distances, unreachable_nodes)\n    return distances\n",
+    "reference_solution": "import heapq\n\n\ndef shortest_paths(graph, start):\n    distances = {node: float(\"inf\") for node in graph}\n    distances[start] = 0\n    heap = [(0, start)]\n\n    while heap:\n        current_dist, node = heapq.heappop(heap)\n        if current_dist > distances[node]:\n            continue\n        for neighbor, weight in graph.get(node, []):\n            candidate = current_dist + weight\n            if candidate < distances.get(neighbor, float(\"inf\")):\n                distances[neighbor] = candidate\n                heapq.heappush(heap, (candidate, neighbor))\n\n    unreachable = sorted([n for n, d in distances.items() if d == float(\"inf\")])\n    return distances, unreachable\n",
+    "test_cases": [
+      {
+        "name": "disconnected_nodes",
+        "description": "Identifies unreachable nodes in a disconnected graph",
+        "test_code": "g = {'A': [('B', 2)], 'B': [], 'C': [('D', 1)], 'D': []}\ndist, unreach = shortest_paths(g, 'A')\nassert dist['B'] == 2\nassert unreach == ['C', 'D']"
+      },
+      {
+        "name": "all_reachable",
+        "description": "Returns empty list when all nodes are reachable",
+        "test_code": "g = {'A': [('B', 1)], 'B': []}\ndist, unreach = shortest_paths(g, 'A')\nassert unreach == []"
+      }
+    ]
+  },
+  "evidence_generation": {
+    "overall_summary": "The submitted code implements Dijkstra's algorithm cleanly, but viva responses and practical verification show significant gaps in explaining stale heap entries, negative-weight limitations, and modifying the return contract.",
+    "rubric_results": [
+      {
+        "criterion_name": "Algorithmic Logic & Correctness",
+        "status": "Partial",
+        "supporting_code_evidence": ["`shortest_paths` (lines 4-19) correctly implements relaxation and stale-entry skipping."],
+        "supporting_viva_evidence": ["Student struggled to explain lines 11-12 (`current_dist > distances[node]`) and negative-weight behavior, requiring follow-up prompts."],
+        "practical_execution_evidence": "Practical modification did not pass all tests or was not completed.",
+        "explanation": "While the submitted code is functional, the student could not articulate key algorithmic invariants during the viva.",
+        "confidence_limitations": "Faculty should review follow-up responses before final grading."
+      },
+      {
+        "criterion_name": "Data Structure & Complexity Reasoning",
+        "status": "Needs review",
+        "supporting_code_evidence": ["Uses `heapq` min-heap and dictionary `distances`."],
+        "supporting_viva_evidence": ["Did not identify O((V + E) log V) complexity or why `heapq` creates duplicate entries."],
+        "practical_execution_evidence": "No verified modification demonstrating heap/dict manipulation.",
+        "explanation": "Insufficient demonstrated understanding of priority queue mechanics.",
+        "confidence_limitations": "Requires manual faculty review."
+      },
+      {
+        "criterion_name": "Practical Code Modification",
+        "status": "Needs review",
+        "supporting_code_evidence": ["Original `shortest_paths` returns only `distances`."],
+        "supporting_viva_evidence": ["Follow-up indicated uncertainty around `distances` dictionary keys."],
+        "practical_execution_evidence": "Practical verification failed or remained incomplete.",
+        "explanation": "Student was unable to adapt the function return contract in the sandbox.",
+        "confidence_limitations": "Check latest sandbox run logs."
+      },
+      {
+        "criterion_name": "Code Structure & Clarity",
+        "status": "Partial",
+        "supporting_code_evidence": ["Single clean function `shortest_paths` (lines 4-19)."],
+        "supporting_viva_evidence": ["Written explanation was brief and did not cover edge cases."],
+        "practical_execution_evidence": "N/A",
+        "explanation": "Code is well-structured, but student's written explanation lacked depth.",
+        "confidence_limitations": "None"
+      }
+    ]
+  }
+}

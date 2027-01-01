@@ -1,0 +1,150 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #f8f9fc;
+  color: #171a2b;
+  font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+html[data-theme="light"] body,
+html:not(.dark) body {
+  color-scheme: light;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+html.dark {
+  color-scheme: dark;
+  --theme-bg: #0d1120;
+  --theme-surface: #151a2b;
+  --theme-surface-subtle: #1d2438;
+  --theme-text: #edf0ff;
+  --theme-muted: #b4bdd3;
+  --theme-subtle: #929bb2;
+  --theme-border: #333b54;
+  --theme-primary-tint: #292647;
+  --theme-success-tint: #12352f;
+  --theme-warning-tint: #382b1b;
+  --theme-error-tint: #3b2329;
+}
+
+html.dark body {
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+  color-scheme: dark;
+}
+
+/* Existing screens use semantic light-token utility names. These overrides
+   keep those components consistent when the workspace theme is switched. */
+html.dark [class~="bg-light-background"] { background-color: var(--theme-bg) !important; }
+html.dark [class~="bg-light-surface"] { background-color: var(--theme-surface) !important; }
+html.dark [class~="bg-light-surface/90"] { background-color: rgb(21 26 43 / 90%) !important; }
+html.dark [class~="bg-light-surface/95"] { background-color: rgb(21 26 43 / 95%) !important; }
+html.dark [class~="bg-light-surface-subtle"] { background-color: var(--theme-surface-subtle) !important; }
+html.dark [class~="bg-primary-tint"] { background-color: var(--theme-primary-tint) !important; }
+html.dark [class~="bg-primary-tint/30"] { background-color: rgb(41 38 71 / 30%) !important; }
+html.dark [class~="bg-primary-tint/40"] { background-color: rgb(41 38 71 / 40%) !important; }
+html.dark [class~="bg-primary-tint/50"] { background-color: rgb(41 38 71 / 50%) !important; }
+html.dark [class~="bg-success-tint"] { background-color: var(--theme-success-tint) !important; }
+html.dark [class~="bg-warning-tint"] { background-color: var(--theme-warning-tint) !important; }
+html.dark [class~="bg-warning-tint/40"] { background-color: rgb(56 43 27 / 40%) !important; }
+html.dark [class~="bg-error-tint"] { background-color: var(--theme-error-tint) !important; }
+html.dark [class~="bg-light-error-container"] { background-color: #462a31 !important; }
+html.dark [class~="bg-light-warning-container"] { background-color: #46351f !important; }
+html.dark [class~="bg-light-primary-container"] { background-color: #302b59 !important; }
+html.dark [class~="bg-light-secondary-container"] { background-color: #1e3551 !important; }
+html.dark [class~="bg-light-tertiary-container"] { background-color: #173d39 !important; }
+html.dark [class~="bg-light-tertiary-container/70"] { background-color: rgb(23 61 57 / 70%) !important; }
+html.dark [class~="text-light-on-tertiary-container"] { color: #a9f4e8 !important; }
+
+html.dark [class~="text-light-on-background"],
+html.dark [class~="text-light-on-surface"] { color: var(--theme-text) !important; }
+html.dark [class~="text-light-on-surface-muted"] { color: var(--theme-muted) !important; }
+html.dark [class~="text-light-on-surface-subtle"] { color: var(--theme-subtle) !important; }
+html.dark [class~="text-light-primary"] { color: #b7b2ff !important; }
+html.dark [class~="text-light-secondary"] { color: #9abaff !important; }
+html.dark [class~="text-light-tertiary"] { color: #69dfcf !important; }
+html.dark [class~="text-light-warning"] { color: #ffc46f !important; }
+html.dark [class~="text-light-on-warning-container"] { color: #ffe0ae !important; }
+html.dark [class~="text-light-on-error-container"] { color: #ffd7d9 !important; }
+html.dark [class~="text-light-error"] { color: #ffb9be !important; }
+html.dark [class~="text-light-on-primary-container"] { color: #e6e3ff !important; }
+html.dark [class~="text-light-on-secondary-container"] { color: #d4e5ff !important; }
+
+html.dark [class~="border-light-outline"],
+html.dark [class~="border-light-outline-subtle"],
+html.dark [class~="border-light-warning-container"],
+html.dark [class~="border-primary-border"] { border-color: var(--theme-border) !important; }
+html.dark [class~="divide-light-outline-subtle"] > :not([hidden]) ~ :not([hidden]) { border-color: var(--theme-border) !important; }
+html.dark [class~="hover:bg-light-surface-subtle"]:hover { background-color: #252d43 !important; }
+html.dark [class~="hover:bg-light-surface"]:hover { background-color: #20263a !important; }
+html.dark [class~="hover:text-light-on-surface"]:hover { color: var(--theme-text) !important; }
+html.dark input,
+html.dark select,
+html.dark textarea { color-scheme: dark; }
+html.dark input::placeholder,
+html.dark textarea::placeholder { color: #8c95ac; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f3f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d5dae6;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b6bdcd;
+}
+
+/* Reusable surface-entry motion (CSS fallback for non-framer surfaces such as
+   lightweight inline dialogs). Automatically neutralised by the
+   `prefers-reduced-motion` block above, so these never animate when the user
+   has opted out of motion. */
+@keyframes veritas-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes veritas-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: veritas-fade-in 0.18s ease-out both;
+}
+
+.animate-pop-in {
+  animation: veritas-pop-in 0.2s ease-out both;
+}

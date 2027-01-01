@@ -1,0 +1,132 @@
+{
+  "concept_extraction": {
+    "artifact_summary": "The submission implements a binary search range counter using two boundary-finding helpers (`find_first` and `find_last`) and a wrapper (`count_occurrences`). Both helpers perform modified binary search in O(log n) time to locate leftmost and rightmost target indices.",
+    "concepts": [
+      {
+        "name": "Modified Binary Search (Lower/Upper Bound)",
+        "functions": ["find_first", "find_last"],
+        "line_range": "1-29",
+        "explanation": "Continues narrowing the search space after finding `target` to locate the exact first and last occurrences."
+      },
+      {
+        "name": "Range Frequency Calculation",
+        "functions": ["count_occurrences"],
+        "line_range": "32-39",
+        "explanation": "Combines the first and last indices (`last - first + 1`) and short-circuits on empty input or missing target."
+      }
+    ]
+  },
+  "question_generation": {
+    "questions": [
+      {
+        "question_text": "In `find_first` (lines 7-9), why do you set `right = mid - 1` even after `arr[mid] == target` is already true?",
+        "question_type": "explain_implementation",
+        "source_pointer": {"function_name": "find_first", "start_line": 5, "end_line": 14},
+        "related_concept": "Modified Binary Search (Lower/Upper Bound)",
+        "difficulty": "intermediate",
+        "evaluation_focus": "Explains that recording `result = mid` and moving `right` leftwards checks for earlier occurrences."
+      },
+      {
+        "question_text": "What would `count_occurrences([2, 2, 2, 5], 3)` return, and which line in `count_occurrences` prevents `find_last` from being called?",
+        "question_type": "predict_output",
+        "source_pointer": {"function_name": "count_occurrences", "start_line": 32, "end_line": 39},
+        "related_concept": "Range Frequency Calculation",
+        "difficulty": "foundational",
+        "evaluation_focus": "Traces `first == -1` at line 36 returning 0 immediately."
+      },
+      {
+        "question_text": "Why does `find_last` move `left = mid + 1` on a match instead of `right = mid - 1`?",
+        "question_type": "design_choice",
+        "source_pointer": {"function_name": "find_last", "start_line": 17, "end_line": 29},
+        "related_concept": "Modified Binary Search (Lower/Upper Bound)",
+        "difficulty": "intermediate",
+        "evaluation_focus": "Explains searching the upper half to find the rightmost index."
+      },
+      {
+        "question_text": "What happens in `find_first` if the `while left <= right:` condition were changed to `while left < right:`?",
+        "question_type": "logical_issue",
+        "source_pointer": {"function_name": "find_first", "start_line": 5, "end_line": 14},
+        "related_concept": "Boundary Condition Handling",
+        "difficulty": "advanced",
+        "evaluation_focus": "Identifies that a single-element range where `left == right` would be skipped."
+      },
+      {
+        "question_text": "What is the time complexity of `count_occurrences` for an array of size n, and why is it faster than a linear scan?",
+        "question_type": "complexity_tradeoff",
+        "source_pointer": {"function_name": "count_occurrences", "start_line": 32, "end_line": 39},
+        "related_concept": "Asymptotic Complexity",
+        "difficulty": "foundational",
+        "evaluation_focus": "Identifies O(log n) time from two binary searches vs O(n) linear scan."
+      }
+    ]
+  },
+  "viva_followup_q0": {"demonstrates_understanding": true, "needs_followup": false, "assessment_note": "Clearly explained why `right = mid - 1` continues searching left for the earliest index.", "followup_question": null},
+  "viva_followup_q1": {"demonstrates_understanding": true, "needs_followup": false, "assessment_note": "Accurately traced the early return on `first == -1`.", "followup_question": null},
+  "viva_followup_q2": {"demonstrates_understanding": true, "needs_followup": false, "assessment_note": "Correctly contrasted upper-bound vs lower-bound pointer movement.", "followup_question": null},
+  "viva_followup_q3": {"demonstrates_understanding": true, "needs_followup": false, "assessment_note": "Identified the off-by-one boundary bug when `left == right`.", "followup_question": null},
+  "viva_followup_q4": {"demonstrates_understanding": true, "needs_followup": false, "assessment_note": "Correctly stated O(log n) time complexity.", "followup_question": null},
+  "practical_generation": {
+    "task_description": "Modify `binary_search_range.py` by adding a function `find_range(arr, target)` that returns a tuple `(first, last)` of the starting and ending indices of `target` in `arr` (or `(-1, -1)` if not found or `arr` is empty). Reuse your existing `find_first` and `find_last` helpers.",
+    "task_type": "modification",
+    "starter_code": "def find_first(arr, target):\n    left = 0\n    right = len(arr) - 1\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            result = mid\n            right = mid - 1\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return result\n\n\ndef find_last(arr, target):\n    left = 0\n    right = len(arr) - 1\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            result = mid\n            left = mid + 1\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return result\n\n\ndef count_occurrences(arr, target):\n    if not arr:\n        return 0\n    first = find_first(arr, target)\n    if first == -1:\n        return 0\n    last = find_last(arr, target)\n    return last - first + 1\n\n\n# TODO: Implement find_range(arr, target) returning (first, last) or (-1, -1)\n",
+    "reference_solution": "def find_first(arr, target):\n    left = 0\n    right = len(arr) - 1\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            result = mid\n            right = mid - 1\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return result\n\n\ndef find_last(arr, target):\n    left = 0\n    right = len(arr) - 1\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            result = mid\n            left = mid + 1\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return result\n\n\ndef count_occurrences(arr, target):\n    if not arr:\n        return 0\n    first = find_first(arr, target)\n    if first == -1:\n        return 0\n    last = find_last(arr, target)\n    return last - first + 1\n\n\ndef find_range(arr, target):\n    if not arr:\n        return (-1, -1)\n    first = find_first(arr, target)\n    if first == -1:\n        return (-1, -1)\n    return (first, find_last(arr, target))\n",
+    "test_cases": [
+      {
+        "name": "multiple_occurrences",
+        "description": "Target appears multiple times in sorted array",
+        "test_code": "assert find_range([1, 2, 2, 2, 4, 5], 2) == (1, 3)"
+      },
+      {
+        "name": "missing_target",
+        "description": "Target is not in array",
+        "test_code": "assert find_range([1, 3, 5, 7], 4) == (-1, -1)"
+      },
+      {
+        "name": "empty_array",
+        "description": "Empty array returns (-1, -1)",
+        "test_code": "assert find_range([], 10) == (-1, -1)"
+      }
+    ]
+  },
+  "evidence_generation": {
+    "overall_summary": "The student demonstrated strong, consistent understanding of modified binary search across code structure, all five viva questions, and practical sandbox verification.",
+    "rubric_results": [
+      {
+        "criterion_name": "Algorithmic Logic & Correctness",
+        "status": "Supported",
+        "supporting_code_evidence": ["find_first (lines 1-14) and find_last (lines 17-29) accurately maintain search invariants and handle missing targets."],
+        "supporting_viva_evidence": ["Accurately explained why `right = mid - 1` continues after a match and identified the `left < right` boundary bug."],
+        "practical_execution_evidence": "All 3 sandbox tests for `find_range` passed.",
+        "explanation": "Code, viva explanations, and practical verification align completely.",
+        "confidence_limitations": "None"
+      },
+      {
+        "criterion_name": "Data Structure & Complexity Reasoning",
+        "status": "Supported",
+        "supporting_code_evidence": ["count_occurrences (lines 32-39) performs two O(log n) binary searches without extra memory."],
+        "supporting_viva_evidence": ["Correctly derived O(log n) time complexity and contrasted it with linear scan."],
+        "practical_execution_evidence": "Verified `find_range` reuses O(log n) helpers.",
+        "explanation": "Student articulated exact time complexity and pointer-based space efficiency.",
+        "confidence_limitations": "None"
+      },
+      {
+        "criterion_name": "Practical Code Modification",
+        "status": "Supported",
+        "supporting_code_evidence": ["Reused `find_first` and `find_last` cleanly in `find_range`."],
+        "supporting_viva_evidence": ["Demonstrated understanding of `first == -1` short-circuiting."],
+        "practical_execution_evidence": "Docker sandbox execution exited 0 with 3/3 tests passing.",
+        "explanation": "Modification was implemented cleanly and passed all automated assertions.",
+        "confidence_limitations": "None"
+      },
+      {
+        "criterion_name": "Code Structure & Clarity",
+        "status": "Supported",
+        "supporting_code_evidence": ["Modular separation into `find_first`, `find_last`, and `count_occurrences`."],
+        "supporting_viva_evidence": ["Written explanation matched the exact helper functions and line behavior."],
+        "practical_execution_evidence": "Clean execution without errors.",
+        "explanation": "Written explanation and code structure are fully consistent.",
+        "confidence_limitations": "None"
+      }
+    ]
+  }
+}
